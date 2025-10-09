@@ -1,5 +1,5 @@
 from math import sin,cos,radians
-import random cock
+import random
 
 #TODO: Deal with all TODOs in this file and also remove the TODO and HINT comments.
 
@@ -7,109 +7,120 @@ import random cock
 class Game:
     """ Create a game with a given size of cannon (length of sides) and projectiles (radius) """
     def __init__(self, cannonSize, ballSize):
-        self.cannonsize = cannonSize
+        self.cannonSize = cannonSize
         self.ballSize = ballSize
-        
-        self.getPlayers = []
-
-        
-
-
-        # TODO: "pass" means the constructor does nothing. Clearly it should be doing something.
-        # HINT: This constructor needs to create two players according to the rules specified in the assignment text
-        pass 
+        self.players = [Player(self, False,-90, "blue"), Player(self, True, 90,"red")]
+        self.current = 0
+        self.currentWind = 0
+        self.newRound()
 
     """ A list containing both players """
     def getPlayers(self):
-        self.getPlayers.append(Player)
-        [Player(self, False,-90, "blue"), Player(self, True, 90,"red")]
-    
+        return self.players
+        
     """ The height/width of the cannon """
     def getCannonSize(self):
-        return 0 #TODO: this is just a dummy value
+        return self.cannonSize
 
     """ The radius of cannon balls """
     def getBallSize(self):
-        return 0 #TODO: this is just a dummy value
+        return self.ballSize
 
     """ The current player, i.e. the player whose turn it is """
     def getCurrentPlayer(self):
-        return None #TODO: this is just a dummy value
+        return self.players[self.current]
 
     """ The opponent of the current player """
     def getOtherPlayer(self):
-        return None #TODO: this is just a dummy value
+        return self.players[1 - self.current]
     
     """ The number (0 or 1) of the current player. This should be the position of the current player in getPlayers(). """
     def getCurrentPlayerNumber(self):
-        return 0 #TODO: this is just a dummy value
+        return self.current
     
     """ Switch active player """
     def nextPlayer(self):
-        pass #TODO: this should do something instead of nothing
-
+        self.current = 1- self.current
+    
     """ Set the current wind speed, only used for testing """
     def setCurrentWind(self, wind):
-        pass #TODO: this should do something instead of nothing
-
-    
+        self.currentWind = wind
+        
     def getCurrentWind(self):
-        return 0 #TODO: this is just a dummy value
+        return self.currentWind
 
     """ Start a new round with a random wind value (-10 to +10) """
     def newRound(self):
-        #HINT: random.random() gives a random value between 0 and 1
-        # multiplying this by 20 gives a random value between 0 and 20
-        # how do you shift a value between 0 and 20 to one between -10 and +10?
-        pass #TODO: this should do something instead of nothing
+        self.currentWind = random.random() * 20 - 10 
 
 """ Models a player """
 class Player:
-    def __init__(self, firingdirection, position, color):
-
-        self.firingdirection = firingdirection
+    def __init__(self, game, isReversed, position, color):
+        self.game = game
+        self.isReversed = isReversed
         self.position = position
         self.color = color
-        
-   #TODO: You need to create a constructor here. 
-   #HINT: It should probably take the Game that creates it as parameter and some additional properties that differ between players (like firing-direction, position and color)
+        self.score = 0
+        self.angle = 45
+        self.lastvelocity = 40
     
     """ Create and return a projectile starting at the centre of this players cannon. Replaces any previous projectile for this player. """
     def fire(self, angle, velocity):
-        # The projectile should start in the middle of the cannon of the firing player
-        # HINT: Your job here is to call the constructor of Projectile with all the right values
-        # Some are hard-coded, like the boundaries for x-position, others can be found in Game or Player
-        return None #TODO: this is just a dummy value
+        self.angle = angle
+        self.lastvelocity = velocity
+        if self.isReversed == True:
+            launch_angle = 180 - self.angle
+        else:
+            launch_angle = angle
+
+        xPos = self.getX()
+        yPOs = self.game.getCannonSize() / 2
+        xLower = -110
+        xUpper = 110
+        
+        
+        proj = Projectile(launch_angle, velocity, self.game.getCurrentWind(), xPos, yPOs, xLower, xUpper)
+
+        return proj
 
     """ Gives the x-distance from this players cannon to a projectile. If the cannon and the projectile touch (assuming the projectile is on the ground and factoring in both cannon and projectile size) this method should return 0"""
     def projectileDistance(self, proj):
-        # HINT: both self (a Player) and proj (a Projectile) have getX()-methods.
-        # HINT: This method should give a negative value if the projectile missed to the left and positive if it missed to the right.
-        # The distance should be how far the projectile and cannon are from touching, not the distance between their centers.
-        # You probably need to use getCannonSize and getBallSize from Game to compensate for the size of cannons/cannonballs
- 
-        return 0 #TODO: this is a dummy value.
+        player_x = self.getX()
+        projectile_x = proj.getX()
 
+        cannon_size = self.game.getCannonSize()
+        ball_size = self.game.getBallSize()
+
+        touch_distance = cannon_size / 2 + ball_size
+
+        actualdistance = projectile_x - player_x
+
+        if abs(actualdistance) <= touch_distance:
+            return 0
+        else:
+            if actualdistance > 0:
+                return actualdistance - touch_distance
+            else:
+                return actualdistance + touch_distance
+            
     """ The current score of this player """
     def getScore(self):
-        return 0 #TODO: this is just a dummy value
+        return self.score
 
     """ Increase the score of this player by 1."""
     def increaseScore(self):
-        pass #TODO: this should do something instead of nothing
-
+        self.score +=1
     """ Returns the color of this player (a string)"""
     def getColor(self):
-        return "DUMMY COLOR" #TODO: this is just a dummy value
+        return self.color
 
     """ The x-position of the centre of this players cannon """
     def getX(self):
-        return 0 #TODO: this is just a dummy value
+        return self.position
 
     """ The angle and velocity of the last projectile this player fired, initially (45, 40) """
     def getAim(self):
-        return 0, 0 #TODO: this is just a dummy value 
-
+        return self.angle, self.lastvelocity
 
 
 """ Models a projectile (a cannonball, but could be used more generally) """
@@ -131,7 +142,6 @@ class Projectile:
         self.xvel = velocity*cos(theta)
         self.yvel = velocity*sin(theta)
         self.wind = wind
-
 
     """ 
         Advance time by a given number of seconds
